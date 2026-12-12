@@ -5,45 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>台灣近期活動與折扣</title>
 <style>
+  :root, html[data-theme="default"] {
+    --bg:#0f2b33; --surface:#143a44; --surface2:#1a4a55; --border:#24505c;
+    --text:#f2f5f3; --muted:#a9c2c6; --faint:#7fa3a8; --accent:#39c2a5; --on-accent:#0b2420;
+    --chip-text:#d5e6e4; --tag-bg:#1e5563; --tag-text:#cfe8e4;
+  }
+  html[data-theme="christmas"] {
+    --bg:#0e2a22; --surface:#14382c; --surface2:#1b4636; --border:var(--border);
+    --text:#f5f0e1; --muted:#b9c9bf; --faint:#8fa89a; --accent:#f2c14e; --on-accent:#1c1c1c;
+    --chip-text:#d8e2d5; --tag-bg:#1f4d3b; --tag-text:#cfe0d2;
+  }
+  html[data-theme="cny"] {
+    --bg:#3a0d0d; --surface:#571414; --surface2:#6e1b1b; --border:#7d2a24;
+    --text:#fff3d6; --muted:#f0c9a0; --faint:#d99a72; --accent:#f5c542; --on-accent:#4a0f0f;
+    --chip-text:#ffe3b3; --tag-bg:#7d2118; --tag-text:#ffd9a0;
+  }
+  html[data-theme="halloween"] {
+    --bg:#1d1230; --surface:#2b1b45; --surface2:#37235a; --border:#4a3270;
+    --text:#f3eaff; --muted:#c3b2e6; --faint:#9b85c4; --accent:#ff8c42; --on-accent:#2a1400;
+    --chip-text:#e2d4ff; --tag-bg:#412a66; --tag-text:#dccbff;
+  }
+  .season { font-size:15px; color:var(--accent); margin-bottom:4px; letter-spacing:2px; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC",
       "PingFang TC", "Microsoft JhengHei", sans-serif;
-    background: #0e2a22;
-    color: #f5f0e1;
+    background: var(--bg);
+    color: var(--text);
     line-height: 1.5;
     padding: 20px 14px 48px;
   }
   .wrap { max-width: 1100px; margin: 0 auto; }
   h1 { font-size: 30px; letter-spacing: 1px; margin-bottom: 6px; }
-  .meta { color: #b9c9bf; font-size: 14px; margin-bottom: 4px; }
-  .note { color: #8fa89a; font-size: 13px; margin-bottom: 18px; }
+  .meta { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+  .note { color: var(--faint); font-size: 13px; margin-bottom: 18px; }
 
   .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
   .search {
     flex: 1 1 220px; padding: 11px 16px; border-radius: 999px;
-    border: 1px solid #2c4a3e; background: #123528; color: #f5f0e1; font-size: 15px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 15px;
     outline: none;
   }
-  .search::placeholder { color: #8fa89a; }
-  .search:focus { border-color: #f2c14e; }
+  .search::placeholder { color: var(--faint); }
+  .search:focus { border-color: var(--accent); }
   .toggle {
-    padding: 11px 18px; border-radius: 999px; border: 1px solid #2c4a3e;
-    background: #123528; color: #f5f0e1; font-size: 15px; cursor: pointer;
+    padding: 11px 18px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 15px; cursor: pointer;
   }
-  .toggle.on { background: #f2c14e; color: #1c1c1c; border-color: #f2c14e; font-weight: 700; }
+  .toggle.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
 
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .chip {
-    padding: 7px 14px; border-radius: 999px; border: 1px solid #2c4a3e;
-    background: transparent; color: #d8e2d5; font-size: 14px; cursor: pointer;
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: transparent; color: var(--chip-text); font-size: 14px; cursor: pointer;
   }
-  .chip.on { background: #f2c14e; color: #1c1c1c; border-color: #f2c14e; font-weight: 700; }
+  .chip.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
   .chip .n { opacity: .65; font-size: 12px; margin-left: 4px; }
-  .chips.sub .chip { font-size: 13px; padding: 5px 12px; color: #b9c9bf; }
-  .chips.sub .chip.on { color: #1c1c1c; }
+  .chips.sub .chip { font-size: 13px; padding: 5px 12px; color: var(--muted); }
+  .chips.sub .chip.on { color: var(--on-accent); }
 
-  .count { color: #8fa89a; font-size: 13px; margin: 10px 2px 14px; }
+  .count { color: var(--faint); font-size: 13px; margin: 10px 2px 14px; }
 
   .grid {
     display: grid; gap: 16px;
@@ -55,37 +76,38 @@
   }
   .card {
     display: block; text-decoration: none; color: inherit;
-    background: #14382c; border: 1px solid #22473a; border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
     overflow: hidden;
   }
-  .thumb { position: relative; aspect-ratio: 4 / 3; background: #1b4636; }
+  .thumb { position: relative; aspect-ratio: 4 / 3; background: var(--surface2); }
   .thumb img {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
   }
   .ph {
     position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 6px; color: #f2c14e;
+    align-items: center; justify-content: center; gap: 6px; color: var(--accent);
   }
   .ph .big { font-size: 34px; font-weight: 800; }
-  .ph .small { font-size: 12px; color: #b9c9bf; }
+  .ph .small { font-size: 12px; color: var(--muted); }
   .body { padding: 12px 14px 14px; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; }
   .tag {
     font-size: 11px; padding: 2px 9px; border-radius: 999px;
-    background: #1f4d3b; color: #cfe0d2;
+    background: var(--tag-bg); color: var(--tag-text);
   }
-  .tag.hot { background: #f2c14e; color: #1c1c1c; font-weight: 700; }
+  .tag.hot { background: var(--accent); color: var(--on-accent); font-weight: 700; }
   .title { font-size: 14.5px; line-height: 1.55; word-break: break-word; }
-  .empty { text-align: center; color: #8fa89a; padding: 60px 0; font-size: 15px; }
-  .status { text-align: center; color: #b9c9bf; padding: 60px 0; font-size: 15px; }
+  .empty { text-align: center; color: var(--faint); padding: 60px 0; font-size: 15px; }
+  .status { text-align: center; color: var(--muted); padding: 60px 0; font-size: 15px; }
   .status button {
     margin-top: 14px; padding: 10px 22px; border-radius: 999px; border: 0;
-    background: #f2c14e; color: #1c1c1c; font-size: 15px; font-weight: 700; cursor: pointer;
+    background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 700; cursor: pointer;
   }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="season" id="season"></div>
   <h1>台灣近期活動與折扣</h1>
   <div class="meta" id="meta"></div>
   <div class="note">內容整理自社群貼文與公開資訊，活動日期、價格與條件可能變動，詳情請以點開的原文為準。</div>
@@ -103,6 +125,36 @@
 </div>
 
 <script>
+  /* ---------- 季節主題（依台北日期自動切換） ---------- */
+  var CNY_DATES = { 2026:'2026-02-17', 2027:'2027-02-06', 2028:'2028-01-26', 2029:'2029-02-13', 2030:'2030-02-03' };
+  function pickTheme(date) {
+    // date: {y, m, d} 台北日期
+    var t = Date.UTC(date.y, date.m - 1, date.d);
+    for (var y in CNY_DATES) {
+      var cny = Date.parse(CNY_DATES[y] + 'T00:00:00Z');
+      var diffDays = Math.round((t - cny) / 86400000);
+      if (diffDays >= -14 && diffDays <= 7) return 'cny';
+    }
+    if (date.m === 12) return 'christmas';
+    if (date.m === 10) return 'halloween';
+    return 'default';
+  }
+  function taipeiToday() {
+    var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-');
+    return { y: +parts[0], m: +parts[1], d: +parts[2] };
+  }
+  function applyTheme() {
+    var forced = new URLSearchParams(location.search).get('theme');
+    var theme = ['christmas', 'cny', 'halloween', 'default'].indexOf(forced) >= 0
+      ? forced : pickTheme(taipeiToday());
+    document.documentElement.setAttribute('data-theme', theme);
+    var deco = { christmas: '❄ 🎄 ❄ 聖誕快樂', cny: '🧧 🏮 新年快樂 · 恭喜發財',
+      halloween: '🎃 👻 萬聖節快樂', default: '' };
+    document.getElementById('season').textContent = deco[theme] || '';
+  }
+  applyTheme();
+
   var DATA = [];
   var SHEET_ID = '1lijOZV46g5ICA67GiKmpgQ2HsYhPE4hsHRCMQLNYiio';
   var CSV_URLS = [
