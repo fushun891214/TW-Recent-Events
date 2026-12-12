@@ -333,25 +333,54 @@
     '全台・線上', '地區未明'];
 
   /* ---------- 日期解析（由 title 文字） ---------- */
-  // 抓 title 裡的日期：12/25、12月25日、至12月底、跨年 1/1 等。
-  // 12月活動為主：1~6 月視為隔年（2027），其餘視為 2026。
+  // 抓 title 裡的日期：2027/1/4、12/25、12月25日、12/18-20、至12月底、跨年 1/1 等。
+  // 結束日取所有日期中最晚者（expiryOf），所以範圍/多日期標題要把結束日也抓進來。
+  // 注意：含年份的日期必須先抓並遮掉，否則 2027/1/4 會被 M/D 正則誤抓成「27/1」而丟棄。
+  // 無年份日期推年：以今天（台北）為準，下半年看到 1~6 月視為隔年，
+  // 上半年看到 7~12 月視為去年，其餘視為今年。
   function parseDates(title) {
-    var dates = [];
-    var re = /(\d{1,2})\/(\d{1,2})(?!\d)/g, m;
-    while ((m = re.exec(title)) !== null) {
+    var dates = [], m;
+    var text = String(title || '');
+    // 1) 含年份：2027/1/4、2027年1月4日（先抓，抓完遮掉避免重複誤抓）
+    text = text.replace(/(\d{4})[\/年](\d{1,2})[\/月](\d{1,2})日?/g, function (_, y, mo, d) {
+      addDate(dates, +mo, +d, +y);
+      return ' ';
+    });
+    // 2) 範圍簡寫：12/18-20（結束日只寫日）、12/30-2（跨月）
+    var reShort = /(\d{1,2})\/(\d{1,2})\s*[-~～—]\s*(\d{1,2})(?![\d\/])/g;
+    while ((m = reShort.exec(text)) !== null) {
+      var endMonth = +m[1], endDay = +m[3];
+      if (endDay < +m[2]) endMonth = endMonth % 12 + 1; // 跨月，如 12/30-2 → 1/2
+      addDate(dates, endMonth, endDay);
+    }
+    // 3) 一般 M/D（含範圍 12/12-12/13、即日起至1/4、至2027/1/1 已在步驟1處理）
+    var re = /(?:^|[^\d])(\d{1,2})\/(\d{1,2})(?!\d)/g;
+    while ((m = re.exec(text)) !== null) {
       addDate(dates, +m[1], +m[2]);
     }
+    // 4) M月D日
     var re2 = /(\d{1,2})月(\d{1,2})日/g;
-    while ((m = re2.exec(title)) !== null) {
+    while ((m = re2.exec(text)) !== null) {
       addDate(dates, +m[1], +m[2]);
     }
-    if (/12月底|年底/.test(title)) addDate(dates, 12, 31);
+    // 5) X月底 / 年底
+    var re3 = /(\d{1,2})月底/g;
+    while ((m = re3.exec(text)) !== null) {
+      var mo2 = +m[1];
+      if (mo2 >= 1 && mo2 <= 12) addDate(dates, mo2, new Date(inferYear(mo2), mo2, 0).getDate());
+    }
+    if (/年底/.test(text)) addDate(dates, 12, 31);
     return dates;
   }
-  function addDate(dates, month, day) {
+  function inferYear(month) {
+    var now = new Date(), y = now.getFullYear(), cur = now.getMonth() + 1;
+    if (cur >= 7 && month <= 6) return y + 1;
+    if (cur <= 6 && month >= 7) return y - 1;
+    return y;
+  }
+  function addDate(dates, month, day, year) {
     if (month < 1 || month > 12 || day < 1 || day > 31) return;
-    var year = month <= 6 ? 2027 : 2026;
-    var d = new Date(year, month - 1, day);
+    var d = new Date(year || inferYear(month), month - 1, day);
     if (d.getMonth() === month - 1) dates.push(d);
   }
   function expiryOf(item) {
