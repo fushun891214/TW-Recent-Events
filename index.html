@@ -325,7 +325,12 @@
   // 子分類別名合併：聖誕套餐與節慶套餐視為同一類
   var SUB_ALIAS = { '餐廳／聖誕套餐': '餐廳／節慶套餐', '餐廳/聖誕套餐': '餐廳／節慶套餐' };
   function normSub(s) { s = String(s || '').trim(); return SUB_ALIAS[s] || s; }
-  var SUB_LABEL = { '景點活動': '地區', '食物折扣': '類別', '購物折扣': '平台' };
+  var SUB_LABEL = { '景點活動': '縣市', '食物折扣': '類別', '購物折扣': '平台' };
+  // 景點縣市固定北到南順序（離島與全台・線上、地區未明在最後）
+  var CITY_ORDER = ['台北市', '新北市', '基隆市', '桃園市', '新竹市', '新竹縣', '苗栗縣',
+    '台中市', '彰化縣', '南投縣', '雲林縣', '嘉義市', '嘉義縣', '台南市', '高雄市',
+    '屏東縣', '宜蘭縣', '花蓮縣', '台東縣', '澎湖縣', '金門縣', '連江縣',
+    '全台・線上', '地區未明'];
 
   /* ---------- 日期解析（由 title 文字） ---------- */
   // 抓 title 裡的日期：12/25、12月25日、至12月底、跨年 1/1 等。
@@ -444,7 +449,15 @@
         subs[k] = (subs[k] || 0) + 1;
       }
     });
-    var subNames = Object.keys(subs).sort(function (a, b) { return subs[b] - subs[a]; });
+    var subNames = Object.keys(subs).sort(function (a, b) {
+      if (state.cat === '景點活動') {
+        var ia = CITY_ORDER.indexOf(a), ib = CITY_ORDER.indexOf(b);
+        if (ia === -1) ia = CITY_ORDER.length;
+        if (ib === -1) ib = CITY_ORDER.length;
+        if (ia !== ib) return ia - ib;
+      }
+      return subs[b] - subs[a];
+    });
     subEl.innerHTML = '<span class="sub-label">' + esc(SUB_LABEL[state.cat] || '子分類') + '</span>' +
       subNames.map(function (s) {
         return '<button type="button" aria-pressed="' + (state.sub === s) +
