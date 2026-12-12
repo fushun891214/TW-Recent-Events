@@ -6,50 +6,53 @@
 <title>台灣近期活動與折扣</title>
 <style>
   :root, html[data-theme="default"] {
-    --bg:#0f2b33; --surface:#143a44; --surface2:#1a4a55; --border:#24505c;
-    --text:#f2f5f3; --muted:#a9c2c6; --faint:#7fa3a8; --accent:#39c2a5; --on-accent:#0b2420;
-    --chip-text:#d5e6e4; --tag-bg:#1e5563; --tag-text:#cfe8e4;
-    --accent2:#39c2a5; --sel-bg:#39c2a5; --sel-text:#0b2420;
-    --bg-grad:linear-gradient(180deg,#123842,#0f2b33 320px);
-    --season-grad:linear-gradient(90deg,#1a4a55,#1e5563); --season-text:#e6f4f1;
-    --lights:none;
+    --bg:#f4f8f7; --surface:#ffffff; --surface2:#eef4f2; --border:#dce8e4;
+    --text:#16302a; --muted:#4d6a62; --faint:#7d978e; --accent:#0e7c66; --on-accent:#ffffff;
+    --chip-text:#33524a; --tag-bg:#e3f0ec; --tag-text:#0e5c4c;
+    --accent2:#0e7c66; --sel-bg:#0e7c66; --sel-text:#ffffff;
+    --bg-grad:radial-gradient(900px 420px at 50% -160px, rgba(14,124,102,.10), transparent 65%),linear-gradient(180deg,#eef6f3,#f4f8f7 340px);
+    --season-grad:linear-gradient(90deg,#0e7c66,#12997e); --season-text:#ffffff;
+    --lights:none; --shadow:0 2px 12px rgba(22,48,42,.07);
   }
   html[data-theme="christmas"] {
-    --bg:#0b241c; --surface:#14382c; --surface2:#1b4636; --border:#2c5c47;
-    --text:#f7f1de; --muted:#c2d4c6; --faint:#93b09c; --accent:#f2c14e; --on-accent:#1c1c1c;
-    --chip-text:#e2ecdd; --tag-bg:#1f4d3b; --tag-text:#d8ead9;
-    --accent2:#d93a3a; --sel-bg:#c62828; --sel-text:#fff7e6;
-    --bg-grad:radial-gradient(900px 420px at 50% -120px, rgba(217,58,58,.28), transparent 65%),linear-gradient(180deg,#12382a,#0b241c 340px);
-    --season-grad:linear-gradient(90deg,#8e1414,#c62828 45%,#14532d);
+    --bg:#fff9f0; --surface:#ffffff; --surface2:#fdf1e0; --border:#f0dfc8;
+    --text:#33241a; --muted:#6d5546; --faint:#9a7f6e; --accent:#c62828; --on-accent:#ffffff;
+    --chip-text:#5d4436; --tag-bg:#fdecea; --tag-text:#a31f1f;
+    --accent2:#1b5e20; --sel-bg:#c62828; --sel-text:#ffffff;
+    --bg-grad:radial-gradient(900px 420px at 15% -140px, rgba(198,40,40,.10), transparent 60%),radial-gradient(800px 400px at 90% -120px, rgba(27,94,32,.12), transparent 60%),linear-gradient(180deg,#fff3e2,#fff9f0 340px);
+    --season-grad:linear-gradient(90deg,#a31f1f,#c62828 45%,#1b5e20);
     --season-text:#fff7e6;
-    --lights:radial-gradient(circle at 10px 6px,#ff5252 4px,transparent 5px),radial-gradient(circle at 34px 6px,#ffd54f 4px,transparent 5px),radial-gradient(circle at 58px 6px,#69f0ae 4px,transparent 5px),radial-gradient(circle at 82px 6px,#64b5f6 4px,transparent 5px);
+    --lights:radial-gradient(circle at 10px 6px,#e53935 4px,transparent 5px),radial-gradient(circle at 34px 6px,#f9a825 4px,transparent 5px),radial-gradient(circle at 58px 6px,#2e7d32 4px,transparent 5px),radial-gradient(circle at 82px 6px,#1565c0 4px,transparent 5px);
+    --shadow:0 2px 12px rgba(120,60,20,.09);
   }
   html[data-theme="cny"] {
-    --bg:#3a0d0d; --surface:#571414; --surface2:#6e1b1b; --border:#7d2a24;
-    --text:#fff3d6; --muted:#f0c9a0; --faint:#d99a72; --accent:#f5c542; --on-accent:#4a0f0f;
-    --chip-text:#ffe3b3; --tag-bg:#7d2118; --tag-text:#ffd9a0;
-    --accent2:#ff7043; --sel-bg:#f5c542; --sel-text:#4a0f0f;
-    --bg-grad:radial-gradient(900px 420px at 50% -120px, rgba(245,197,66,.30), transparent 65%),linear-gradient(180deg,#571414,#3a0d0d 340px);
-    --season-grad:linear-gradient(90deg,#7d0d0d,#b71c1c 45%,#e65100);
+    --bg:#fff8ec; --surface:#ffffff; --surface2:#fdf0d8; --border:#f2dfba;
+    --text:#3a2410; --muted:#73552f; --faint:#a07c4e; --accent:#b71c1c; --on-accent:#ffffff;
+    --chip-text:#66451f; --tag-bg:#fdecea; --tag-text:#9c1a1a;
+    --accent2:#b8860b; --sel-bg:#b71c1c; --sel-text:#fff3d6;
+    --bg-grad:radial-gradient(900px 420px at 50% -140px, rgba(245,197,66,.22), transparent 62%),linear-gradient(180deg,#fff1d6,#fff8ec 340px);
+    --season-grad:linear-gradient(90deg,#8e1414,#b71c1c 50%,#d84315);
     --season-text:#fff3d6;
-    --lights:radial-gradient(circle at 12px 7px,#ffd54f 5px,transparent 6px),radial-gradient(circle at 44px 7px,#ff8a65 5px,transparent 6px),radial-gradient(circle at 76px 7px,#ffd54f 5px,transparent 6px);
+    --lights:radial-gradient(circle at 12px 7px,#f9a825 5px,transparent 6px),radial-gradient(circle at 44px 7px,#e53935 5px,transparent 6px),radial-gradient(circle at 76px 7px,#f9a825 5px,transparent 6px);
+    --shadow:0 2px 12px rgba(140,80,10,.10);
   }
   html[data-theme="halloween"] {
-    --bg:#1d1230; --surface:#2b1b45; --surface2:#37235a; --border:#4a3270;
-    --text:#f3eaff; --muted:#c3b2e6; --faint:#9b85c4; --accent:#ff8c42; --on-accent:#2a1400;
-    --chip-text:#e2d4ff; --tag-bg:#412a66; --tag-text:#dccbff;
-    --accent2:#b388ff; --sel-bg:#ff8c42; --sel-text:#2a1400;
-    --bg-grad:radial-gradient(760px 380px at 85% -100px, rgba(255,213,79,.22), transparent 60%),linear-gradient(180deg,#2b1b45,#1d1230 340px);
-    --season-grad:linear-gradient(90deg,#311b5e,#4a148c 50%,#e65100);
+    --bg:#f6f1ff; --surface:#ffffff; --surface2:#efe7fd; --border:#e0d2f7;
+    --text:#2c1e47; --muted:#5d4a85; --faint:#8a76b5; --accent:#5e35b1; --on-accent:#ffffff;
+    --chip-text:#4a3673; --tag-bg:#efe7fd; --tag-text:#4a2a8f;
+    --accent2:#e65100; --sel-bg:#5e35b1; --sel-text:#ffffff;
+    --bg-grad:radial-gradient(760px 380px at 85% -120px, rgba(255,167,38,.18), transparent 60%),linear-gradient(180deg,#efe7fd,#f6f1ff 340px);
+    --season-grad:linear-gradient(90deg,#311b5e,#5e35b1 55%,#e65100);
     --season-text:#f3eaff;
-    --lights:radial-gradient(circle at 12px 7px,#ff8c42 5px,transparent 6px),radial-gradient(circle at 44px 7px,#b388ff 5px,transparent 6px),radial-gradient(circle at 76px 7px,#ffd54f 5px,transparent 6px);
+    --lights:radial-gradient(circle at 12px 7px,#fb8c00 5px,transparent 6px),radial-gradient(circle at 44px 7px,#7e57c2 5px,transparent 6px),radial-gradient(circle at 76px 7px,#fdd835 5px,transparent 6px);
+    --shadow:0 2px 12px rgba(60,30,110,.09);
   }
   .season {
     display:none; font-size:19px; font-weight:800; letter-spacing:2px;
     color:var(--season-text); background:var(--season-grad);
-    border:2px solid var(--accent); border-radius:14px;
+    border:2px solid rgba(255,255,255,.55); border-radius:16px;
     padding:10px 14px; margin-bottom:14px; text-align:center;
-    box-shadow:0 4px 18px rgba(0,0,0,.35);
+    box-shadow:var(--shadow);
   }
   .season.show { display:block; }
   body::before {
@@ -75,7 +78,7 @@
     padding: 20px 14px 48px;
   }
   .wrap { max-width: 1100px; margin: 0 auto; }
-  h1 { font-size: 30px; letter-spacing: 1px; margin-bottom: 6px; }
+  h1 { font-size: 30px; font-weight:800; letter-spacing: .5px; margin-bottom: 6px; }
   .meta { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
   .note { color: var(--faint); font-size: 13px; margin-bottom: 18px; }
 
@@ -86,7 +89,7 @@
     outline: none;
   }
   .search::placeholder { color: var(--faint); }
-  .search:focus { border-color: var(--accent); }
+  .search:focus { border-color: var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
   .toggle {
     padding: 11px 18px; border-radius: 999px; border: 1px solid var(--border);
     background: var(--surface); color: var(--text); font-size: 15px; cursor: pointer;
@@ -94,13 +97,13 @@
   .toggle.on { background: var(--sel-bg); color: var(--sel-text); border-color: var(--sel-bg); font-weight: 700; }
 
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .chip {
+   .chip { min-height:40px;
     padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
-    background: transparent; color: var(--chip-text); font-size: 14px; cursor: pointer;
+    background: var(--surface); color: var(--chip-text); font-size: 14px; cursor: pointer;
   }
-  .chip.on { background: var(--sel-bg); color: var(--sel-text); border-color: var(--accent); font-weight: 700; box-shadow:0 2px 10px rgba(0,0,0,.35); }
+  .chip.on { background: var(--sel-bg); color: var(--sel-text); border-color: var(--accent); font-weight: 700; box-shadow:var(--shadow); }
   .chip .n { opacity: .65; font-size: 12px; margin-left: 4px; }
-  .chips.sub .chip { font-size: 13px; padding: 5px 12px; color: var(--muted); }
+  .chips.sub  .chip { min-height:40px; font-size: 13px; padding: 5px 12px; color: var(--muted); }
   .chips.sub .chip.on { color: var(--on-accent); }
 
   .count { color: var(--faint); font-size: 13px; margin: 10px 2px 14px; }
@@ -115,9 +118,10 @@
   }
   .card {
     display: block; text-decoration: none; color: inherit;
-    background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--accent2); border-radius: 16px;
-    overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--accent2); border-radius: 18px;
+    overflow: hidden; box-shadow: var(--shadow); transition: transform .18s ease, box-shadow .18s ease;
   }
+  .card:hover { transform: translateY(-3px); }
   .thumb { position: relative; aspect-ratio: 4 / 3; background: var(--surface2); }
   .thumb img {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
