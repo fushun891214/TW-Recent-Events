@@ -9,28 +9,67 @@
     --bg:#0f2b33; --surface:#143a44; --surface2:#1a4a55; --border:#24505c;
     --text:#f2f5f3; --muted:#a9c2c6; --faint:#7fa3a8; --accent:#39c2a5; --on-accent:#0b2420;
     --chip-text:#d5e6e4; --tag-bg:#1e5563; --tag-text:#cfe8e4;
+    --accent2:#39c2a5; --sel-bg:#39c2a5; --sel-text:#0b2420;
+    --bg-grad:linear-gradient(180deg,#123842,#0f2b33 320px);
+    --season-grad:linear-gradient(90deg,#1a4a55,#1e5563); --season-text:#e6f4f1;
+    --lights:none;
   }
   html[data-theme="christmas"] {
-    --bg:#0e2a22; --surface:#14382c; --surface2:#1b4636; --border:var(--border);
-    --text:#f5f0e1; --muted:#b9c9bf; --faint:#8fa89a; --accent:#f2c14e; --on-accent:#1c1c1c;
-    --chip-text:#d8e2d5; --tag-bg:#1f4d3b; --tag-text:#cfe0d2;
+    --bg:#0b241c; --surface:#14382c; --surface2:#1b4636; --border:#2c5c47;
+    --text:#f7f1de; --muted:#c2d4c6; --faint:#93b09c; --accent:#f2c14e; --on-accent:#1c1c1c;
+    --chip-text:#e2ecdd; --tag-bg:#1f4d3b; --tag-text:#d8ead9;
+    --accent2:#d93a3a; --sel-bg:#c62828; --sel-text:#fff7e6;
+    --bg-grad:radial-gradient(900px 420px at 50% -120px, rgba(217,58,58,.28), transparent 65%),linear-gradient(180deg,#12382a,#0b241c 340px);
+    --season-grad:linear-gradient(90deg,#8e1414,#c62828 45%,#14532d);
+    --season-text:#fff7e6;
+    --lights:radial-gradient(circle at 10px 6px,#ff5252 4px,transparent 5px),radial-gradient(circle at 34px 6px,#ffd54f 4px,transparent 5px),radial-gradient(circle at 58px 6px,#69f0ae 4px,transparent 5px),radial-gradient(circle at 82px 6px,#64b5f6 4px,transparent 5px);
   }
   html[data-theme="cny"] {
     --bg:#3a0d0d; --surface:#571414; --surface2:#6e1b1b; --border:#7d2a24;
     --text:#fff3d6; --muted:#f0c9a0; --faint:#d99a72; --accent:#f5c542; --on-accent:#4a0f0f;
     --chip-text:#ffe3b3; --tag-bg:#7d2118; --tag-text:#ffd9a0;
+    --accent2:#ff7043; --sel-bg:#f5c542; --sel-text:#4a0f0f;
+    --bg-grad:radial-gradient(900px 420px at 50% -120px, rgba(245,197,66,.30), transparent 65%),linear-gradient(180deg,#571414,#3a0d0d 340px);
+    --season-grad:linear-gradient(90deg,#7d0d0d,#b71c1c 45%,#e65100);
+    --season-text:#fff3d6;
+    --lights:radial-gradient(circle at 12px 7px,#ffd54f 5px,transparent 6px),radial-gradient(circle at 44px 7px,#ff8a65 5px,transparent 6px),radial-gradient(circle at 76px 7px,#ffd54f 5px,transparent 6px);
   }
   html[data-theme="halloween"] {
     --bg:#1d1230; --surface:#2b1b45; --surface2:#37235a; --border:#4a3270;
     --text:#f3eaff; --muted:#c3b2e6; --faint:#9b85c4; --accent:#ff8c42; --on-accent:#2a1400;
     --chip-text:#e2d4ff; --tag-bg:#412a66; --tag-text:#dccbff;
+    --accent2:#b388ff; --sel-bg:#ff8c42; --sel-text:#2a1400;
+    --bg-grad:radial-gradient(760px 380px at 85% -100px, rgba(255,213,79,.22), transparent 60%),linear-gradient(180deg,#2b1b45,#1d1230 340px);
+    --season-grad:linear-gradient(90deg,#311b5e,#4a148c 50%,#e65100);
+    --season-text:#f3eaff;
+    --lights:radial-gradient(circle at 12px 7px,#ff8c42 5px,transparent 6px),radial-gradient(circle at 44px 7px,#b388ff 5px,transparent 6px),radial-gradient(circle at 76px 7px,#ffd54f 5px,transparent 6px);
   }
-  .season { font-size:15px; color:var(--accent); margin-bottom:4px; letter-spacing:2px; }
+  .season {
+    display:none; font-size:19px; font-weight:800; letter-spacing:2px;
+    color:var(--season-text); background:var(--season-grad);
+    border:2px solid var(--accent); border-radius:14px;
+    padding:10px 14px; margin-bottom:14px; text-align:center;
+    box-shadow:0 4px 18px rgba(0,0,0,.35);
+  }
+  .season.show { display:block; }
+  body::before {
+    content:""; position:fixed; top:0; left:0; right:0; height:14px; z-index:50;
+    background-image:var(--lights); background-size:96px 14px; background-repeat:repeat-x;
+    pointer-events:none;
+  }
+  .fx { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:40; }
+  .fx span { position:absolute; top:-40px; will-change:transform; animation:fx-fall linear infinite; }
+  @keyframes fx-fall {
+    0% { transform:translate3d(0,-40px,0) rotate(0deg); }
+    50% { transform:translate3d(var(--sway,20px),55vh,0) rotate(180deg); }
+    100% { transform:translate3d(calc(var(--sway,20px) * -1),110vh,0) rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fx { display:none; } }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC",
       "PingFang TC", "Microsoft JhengHei", sans-serif;
-    background: var(--bg);
+    background: var(--bg-grad); background-color: var(--bg); min-height:100vh; overflow-x:hidden;
     color: var(--text);
     line-height: 1.5;
     padding: 20px 14px 48px;
@@ -52,14 +91,14 @@
     padding: 11px 18px; border-radius: 999px; border: 1px solid var(--border);
     background: var(--surface); color: var(--text); font-size: 15px; cursor: pointer;
   }
-  .toggle.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
+  .toggle.on { background: var(--sel-bg); color: var(--sel-text); border-color: var(--sel-bg); font-weight: 700; }
 
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .chip {
     padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
     background: transparent; color: var(--chip-text); font-size: 14px; cursor: pointer;
   }
-  .chip.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
+  .chip.on { background: var(--sel-bg); color: var(--sel-text); border-color: var(--accent); font-weight: 700; box-shadow:0 2px 10px rgba(0,0,0,.35); }
   .chip .n { opacity: .65; font-size: 12px; margin-left: 4px; }
   .chips.sub .chip { font-size: 13px; padding: 5px 12px; color: var(--muted); }
   .chips.sub .chip.on { color: var(--on-accent); }
@@ -76,7 +115,7 @@
   }
   .card {
     display: block; text-decoration: none; color: inherit;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--accent2); border-radius: 16px;
     overflow: hidden;
   }
   .thumb { position: relative; aspect-ratio: 4 / 3; background: var(--surface2); }
@@ -149,9 +188,35 @@
     var theme = ['christmas', 'cny', 'halloween', 'default'].indexOf(forced) >= 0
       ? forced : pickTheme(taipeiToday());
     document.documentElement.setAttribute('data-theme', theme);
-    var deco = { christmas: '❄ 🎄 ❄ 聖誕快樂', cny: '🧧 🏮 新年快樂 · 恭喜發財',
-      halloween: '🎃 👻 萬聖節快樂', default: '' };
-    document.getElementById('season').textContent = deco[theme] || '';
+    var deco = { christmas: '🎄🎅 聖誕快樂 Merry Christmas 🔔🎁',
+      cny: '🏮🧧 新年快樂 · 恭喜發財 🧨🏮',
+      halloween: '🎃👻 萬聖節快樂 🦇🌕', default: '' };
+    var seasonEl = document.getElementById('season');
+    seasonEl.textContent = deco[theme] || '';
+    seasonEl.classList.toggle('show', !!deco[theme]);
+    startFx(theme);
+  }
+  function startFx(theme) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var conf = { christmas: { glyphs: ['❄', '❅', '❆'], n: 28, color: '#ffffff', min: 10, max: 20 },
+      cny: { glyphs: ['●', '✦'], n: 22, color: '#f5c542', min: 6, max: 12 },
+      halloween: { glyphs: ['🦇'], n: 8, color: '', min: 16, max: 24 } }[theme];
+    if (!conf) return;
+    var box = document.createElement('div');
+    box.className = 'fx'; box.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < conf.n; i++) {
+      var el = document.createElement('span');
+      el.textContent = conf.glyphs[i % conf.glyphs.length];
+      el.style.left = (Math.random() * 100) + 'vw';
+      el.style.fontSize = (conf.min + Math.random() * (conf.max - conf.min)) + 'px';
+      if (conf.color) el.style.color = conf.color;
+      el.style.opacity = (0.45 + Math.random() * 0.55).toFixed(2);
+      el.style.setProperty('--sway', ((Math.random() * 60) - 30).toFixed(0) + 'px');
+      el.style.animationDuration = (7 + Math.random() * 8).toFixed(1) + 's';
+      el.style.animationDelay = (-Math.random() * 12).toFixed(1) + 's';
+      box.appendChild(el);
+    }
+    document.body.appendChild(box);
   }
   applyTheme();
 
