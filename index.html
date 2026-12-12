@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣近期活動與折扣</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC",
+      "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: #0e2a22;
+    color: #f5f0e1;
+    line-height: 1.5;
+    padding: 20px 14px 48px;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 30px; letter-spacing: 1px; margin-bottom: 6px; }
+  .meta { color: #b9c9bf; font-size: 14px; margin-bottom: 4px; }
+  .note { color: #8fa89a; font-size: 13px; margin-bottom: 18px; }
+
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .search {
+    flex: 1 1 220px; padding: 11px 16px; border-radius: 999px;
+    border: 1px solid #2c4a3e; background: #123528; color: #f5f0e1; font-size: 15px;
+    outline: none;
+  }
+  .search::placeholder { color: #8fa89a; }
+  .search:focus { border-color: #f2c14e; }
+  .toggle {
+    padding: 11px 18px; border-radius: 999px; border: 1px solid #2c4a3e;
+    background: #123528; color: #f5f0e1; font-size: 15px; cursor: pointer;
+  }
+  .toggle.on { background: #f2c14e; color: #1c1c1c; border-color: #f2c14e; font-weight: 700; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chip {
+    padding: 7px 14px; border-radius: 999px; border: 1px solid #2c4a3e;
+    background: transparent; color: #d8e2d5; font-size: 14px; cursor: pointer;
+  }
+  .chip.on { background: #f2c14e; color: #1c1c1c; border-color: #f2c14e; font-weight: 700; }
+  .chip .n { opacity: .65; font-size: 12px; margin-left: 4px; }
+  .chips.sub .chip { font-size: 13px; padding: 5px 12px; color: #b9c9bf; }
+  .chips.sub .chip.on { color: #1c1c1c; }
+
+  .count { color: #8fa89a; font-size: 13px; margin: 10px 2px 14px; }
+
+  .grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    h1 { font-size: 24px; }
+  }
+  .card {
+    display: block; text-decoration: none; color: inherit;
+    background: #14382c; border: 1px solid #22473a; border-radius: 16px;
+    overflow: hidden;
+  }
+  .thumb { position: relative; aspect-ratio: 4 / 3; background: #1b4636; }
+  .thumb img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  }
+  .ph {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px; color: #f2c14e;
+  }
+  .ph .big { font-size: 34px; font-weight: 800; }
+  .ph .small { font-size: 12px; color: #b9c9bf; }
+  .body { padding: 12px 14px 14px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; }
+  .tag {
+    font-size: 11px; padding: 2px 9px; border-radius: 999px;
+    background: #1f4d3b; color: #cfe0d2;
+  }
+  .tag.hot { background: #f2c14e; color: #1c1c1c; font-weight: 700; }
+  .title { font-size: 14.5px; line-height: 1.55; word-break: break-word; }
+  .empty { text-align: center; color: #8fa89a; padding: 60px 0; font-size: 15px; }
+  .status { text-align: center; color: #b9c9bf; padding: 60px 0; font-size: 15px; }
+  .status button {
+    margin-top: 14px; padding: 10px 22px; border-radius: 999px; border: 0;
+    background: #f2c14e; color: #1c1c1c; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>台灣近期活動與折扣</h1>
+  <div class="meta" id="meta"></div>
+  <div class="note">內容整理自社群貼文與公開資訊，活動日期、價格與條件可能變動，詳情請以點開的原文為準。</div>
+
+  <div class="toolbar">
+    <input class="search" id="search" type="search" placeholder="搜尋：市集、買一送一、蝦皮…">
+    <button class="toggle" id="weekendBtn" type="button">只看本週末</button>
+  </div>
+  <div class="chips" id="catChips"></div>
+  <div class="chips sub" id="subChips"></div>
+  <div class="count" id="count"></div>
+  <div class="status" id="status">載入最新活動中…</div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">沒有符合的活動，換個關鍵字或分類試試。</div>
+</div>
+
+<script>
+  var DATA = [];
+  var SHEET_ID = '1lijOZV46g5ICA67GiKmpgQ2HsYhPE4hsHRCMQLNYiio';
+  var CSV_URLS = [
+    'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv',
+    'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/export?format=csv'
+  ];
+
+  /* ---------- CSV 解析（引號、逗號、換行、CRLF） ---------- */
+  function parseCsv(text) {
+    var rows = [], row = [], field = '', inQuotes = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (inQuotes) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else inQuotes = false;
+        } else field += c;
+      } else if (c === '"') {
+        inQuotes = true;
+      } else if (c === ',') {
+        row.push(field); field = '';
+      } else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); field = '';
+        rows.push(row); row = [];
+      } else field += c;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+  function rowsToItems(rows) {
+    if (!rows.length) return [];
+    var head = rows[0].map(function (s) { return String(s).trim(); });
+    var idx = {};
+    ['title', 'category', 'subcategory', 'sourceUrl', 'imageUrl', 'updatedAt']
+      .forEach(function (k) { idx[k] = head.indexOf(k); });
+    var items = [];
+    for (var r = 1; r < rows.length; r++) {
+      var row = rows[r];
+      var item = {};
+      Object.keys(idx).forEach(function (k) {
+        item[k] = idx[k] >= 0 && row[idx[k]] !== undefined ? row[idx[k]] : '';
+      });
+      if (item.title) items.push(item);
+    }
+    return items;
+  }
+  function setStatus(html) {
+    var el = document.getElementById('status');
+    el.innerHTML = html;
+    el.style.display = html ? 'block' : 'none';
+  }
+  function loadData(attempt) {
+    attempt = attempt || 0;
+    setStatus('載入最新活動中…');
+    fetch(CSV_URLS[attempt], { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (text) {
+        DATA = rowsToItems(parseCsv(text));
+        if (!DATA.length) throw new Error('empty');
+        setStatus('');
+        renderMeta();
+        render();
+      })
+      .catch(function () {
+        if (attempt + 1 < CSV_URLS.length) { loadData(attempt + 1); return; }
+        setStatus('資料載入失敗，請檢查網路後重試。<br>' +
+          '<button type="button" id="retryBtn">重新載入</button>');
+        document.getElementById('retryBtn').addEventListener('click', function () {
+          loadData(0);
+        });
+      });
+  }
+
+  var CATEGORIES = ['景點活動', '食物折扣', '購物折扣'];
+  var state = { cat: '全部', sub: '全部', q: '', weekend: false };
+
+  /* ---------- 日期解析（由 title 文字） ---------- */
+  // 抓 title 裡的日期：12/25、12月25日、至12月底、跨年 1/1 等。
+  // 12月活動為主：1~6 月視為隔年（2027），其餘視為 2026。
+  function parseDates(title) {
+    var dates = [];
+    var re = /(\d{1,2})\/(\d{1,2})(?!\d)/g, m;
+    while ((m = re.exec(title)) !== null) {
+      addDate(dates, +m[1], +m[2]);
+    }
+    var re2 = /(\d{1,2})月(\d{1,2})日/g;
+    while ((m = re2.exec(title)) !== null) {
+      addDate(dates, +m[1], +m[2]);
+    }
+    if (/12月底|年底/.test(title)) addDate(dates, 12, 31);
+    return dates;
+  }
+  function addDate(dates, month, day) {
+    if (month < 1 || month > 12 || day < 1 || day > 31) return;
+    var year = month <= 6 ? 2027 : 2026;
+    var d = new Date(year, month - 1, day);
+    if (d.getMonth() === month - 1) dates.push(d);
+  }
+  function expiryOf(item) {
+    if (item._expiry !== undefined) return item._expiry;
+    var dates = parseDates(item.title);
+    item._dates = dates;
+    item._expiry = dates.length
+      ? new Date(Math.max.apply(null, dates.map(function (d) { return d.getTime(); })))
+      : null;
+    return item._expiry;
+  }
+  function weekendRange() {
+    var now = new Date();
+    var day = now.getDay(); // 0 日 ... 6 六
+    var sat = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (day === 0) sat.setDate(sat.getDate() - 1);          // 週日：昨天是週六
+    else if (day !== 6) sat.setDate(sat.getDate() + (6 - day)); // 平日：接下來的週六
+    var sun = new Date(sat); sun.setDate(sun.getDate() + 1);
+    return { sat: sat, sun: sun };
+  }
+  function inWeekend(item, wk) {
+    expiryOf(item);
+    if (!item._dates.length) return false;
+    var times = item._dates.map(function (d) { return d.getTime(); });
+    var min = Math.min.apply(null, times), max = Math.max.apply(null, times);
+    // 任一日期落在本週末，或日期區間涵蓋本週末
+    return (min <= wk.sun.getTime() && max >= wk.sat.getTime());
+  }
+
+  /* ---------- 篩選與排序 ---------- */
+  function filtered() {
+    var wk = weekendRange();
+    var q = state.q.trim().toLowerCase();
+    var list = DATA.filter(function (item) {
+      if (state.cat !== '全部' && item.category !== state.cat) return false;
+      if (state.sub !== '全部' && item.subcategory !== state.sub) return false;
+      if (state.weekend && !inWeekend(item, wk)) return false;
+      if (q && (item.title + ' ' + item.category + ' ' + item.subcategory)
+          .toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    // 快到期優先；解析不到日期的放後面，同組依 updatedAt 新到舊
+    list.sort(function (a, b) {
+      var ea = expiryOf(a), eb = expiryOf(b);
+      if (ea && eb && ea.getTime() !== eb.getTime()) return ea - eb;
+      if (ea && !eb) return -1;
+      if (!ea && eb) return 1;
+      return String(b.updatedAt).localeCompare(String(a.updatedAt));
+    });
+    return list;
+  }
+
+  /* ---------- 畫面 ---------- */
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtDate(d) {
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+  function renderMeta() {
+    var max = '';
+    DATA.forEach(function (i) { if (i.updatedAt > max) max = i.updatedAt; });
+    var text = '共 ' + DATA.length + ' 項';
+    if (max) {
+      var d = new Date(max);
+      if (!isNaN(d)) {
+        text += ' · 最後更新 ' + d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() +
+          ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      }
+    }
+    document.getElementById('meta').textContent = text;
+  }
+  function renderChips() {
+    var counts = { '全部': DATA.length };
+    CATEGORIES.forEach(function (c) { counts[c] = 0; });
+    DATA.forEach(function (i) { if (counts[i.category] !== undefined) counts[i.category]++; });
+
+    var html = ['全部'].concat(CATEGORIES).map(function (c) {
+      return '<button type="button" class="chip' + (state.cat === c ? ' on' : '') +
+        '" data-cat="' + esc(c) + '">' + esc(c) +
+        '<span class="n">' + counts[c] + '</span></button>';
+    }).join('');
+    document.getElementById('catChips').innerHTML = html;
+
+    var subs = {};
+    DATA.forEach(function (i) {
+      if (state.cat === '全部' || i.category === state.cat) {
+        if (i.subcategory) subs[i.subcategory] = (subs[i.subcategory] || 0) + 1;
+      }
+    });
+    var subNames = Object.keys(subs).sort(function (a, b) { return subs[b] - subs[a]; });
+    var subHtml = ['全部'].concat(subNames).map(function (s) {
+      var n = s === '全部' ? '' : '<span class="n">' + subs[s] + '</span>';
+      return '<button type="button" class="chip' + (state.sub === s ? ' on' : '') +
+        '" data-sub="' + esc(s) + '">' + esc(s) + n + '</button>';
+    }).join('');
+    document.getElementById('subChips').innerHTML = subHtml;
+  }
+  function render() {
+    renderChips();
+    var list = filtered();
+    document.getElementById('count').textContent = '顯示 ' + list.length + ' 項';
+    document.getElementById('empty').style.display = list.length ? 'none' : 'block';
+
+    document.getElementById('grid').innerHTML = list.map(function (item) {
+      var exp = expiryOf(item);
+      var ph = '<div class="ph"><div class="big">' + esc((item.category || '活').charAt(0)) +
+        '</div><div class="small">' + esc(item.subcategory || item.category) + '</div></div>';
+      var img = item.imageUrl
+        ? '<img src="' + esc(item.imageUrl) + '" alt="" loading="lazy" ' +
+          'referrerpolicy="no-referrer" onerror="this.remove()">'
+        : '';
+      var expTag = exp ? '<span class="tag hot">至 ' + fmtDate(exp) + '</span>' : '';
+      return '<a class="card" href="' + esc(item.sourceUrl) + '" target="_blank" rel="noopener">' +
+        '<div class="thumb">' + ph + img + '</div>' +
+        '<div class="body"><div class="tags">' +
+        '<span class="tag">' + esc(item.category) + '</span>' +
+        (item.subcategory ? '<span class="tag">' + esc(item.subcategory) + '</span>' : '') +
+        expTag + '</div>' +
+        '<div class="title">' + esc(item.title) + '</div>' +
+        '</div></a>';
+    }).join('');
+  }
+
+  document.getElementById('catChips').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-cat]');
+    if (!btn) return;
+    state.cat = btn.getAttribute('data-cat');
+    state.sub = '全部';
+    render();
+  });
+  document.getElementById('subChips').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-sub]');
+    if (!btn) return;
+    state.sub = btn.getAttribute('data-sub');
+    render();
+  });
+  document.getElementById('search').addEventListener('input', function (e) {
+    state.q = e.target.value;
+    render();
+  });
+  document.getElementById('weekendBtn').addEventListener('click', function () {
+    state.weekend = !state.weekend;
+    this.classList.toggle('on', state.weekend);
+    render();
+  });
+
+  loadData(0);
+</script>
+</body>
+</html>
