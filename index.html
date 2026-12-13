@@ -385,9 +385,15 @@
   }
   function expiryOf(item) {
     if (item._expiry !== undefined) return item._expiry;
-    var dates = parseDates(item.title);
+    var title = String(item.title || '');
+    var dates = parseDates(title);
     item._dates = dates;
-    item._expiry = dates.length
+    // 「日期未明」或只有開始日（12/11起、12/11回歸、上市/開賣/開展）沒有結束日，
+    // 不能把開始日當到期日，否則會排到最前面還顯示「至 開始日」。
+    var startOnly = dates.length === 1 &&
+      /\d{1,2}\/\d{1,2}\s*(起|開始|回歸|上市|開賣|開展|登場)/.test(title) &&
+      !/(至|[-~～—])\s*\d/.test(title);
+    item._expiry = (dates.length && title.indexOf('日期未明') === -1 && !startOnly)
       ? new Date(Math.max.apply(null, dates.map(function (d) { return d.getTime(); })))
       : null;
     return item._expiry;
@@ -509,7 +515,10 @@
         ? '<img src="' + esc(item.imageUrl) + '" alt="" loading="lazy" ' +
           'referrerpolicy="no-referrer" onerror="this.remove()">'
         : '';
-      var expTag = exp ? '<span class="tag hot">至 ' + fmtDate(exp) + '</span>' : '';
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var expTag = exp
+        ? '<span class="tag hot">' + (exp.getTime() === today.getTime() ? '今天到期' : '至 ' + fmtDate(exp)) + '</span>'
+        : '';
       return '<a class="card" href="' + esc(item.sourceUrl) + '" target="_blank" rel="noopener">' +
         '<div class="thumb">' + ph + img + '</div>' +
         '<div class="body"><div class="tags">' +
