@@ -333,69 +333,107 @@
     '全台・線上', '地區未明'];
 
   /* ---------- 日期解析（由 title 文字） ---------- */
-  // 抓 title 裡的日期：2027/1/4、12/25、12月25日、12/18-20、至12月底、跨年 1/1 等。
-  // 結束日取所有日期中最晚者（expiryOf），所以範圍/多日期標題要把結束日也抓進來。
-  // 注意：含年份的日期必須先抓並遮掉，否則 2027/1/4 會被 M/D 正則誤抓成「27/1」而丟棄。
+  // 與每日清理腳本 expiry_scan.py 同一套規則（2026-12-19 對齊）：
+  // 範圍/至X/X前 → 結束日，多日期取最晚；只有開始日（起/開始/回歸/上市/開賣/開展/登場/開幕）
+  // 不算到期，標籤顯示「X 起」；有較晚的新階段開始日 → 無到期日；日期未明 → 無到期日。
   // 無年份日期推年：以今天（台北）為準，下半年看到 1~6 月視為隔年，
   // 上半年看到 7~12 月視為去年，其餘視為今年。
-  function parseDates(title) {
-    var dates = [], m;
-    var text = String(title || '');
-    // 1) 含年份：2027/1/4、2027年1月4日（先抓，抓完遮掉避免重複誤抓）
-    text = text.replace(/(\d{4})[\/年](\d{1,2})[\/月](\d{1,2})日?/g, function (_, y, mo, d) {
-      addDate(dates, +mo, +d, +y);
-      return ' ';
-    });
-    // 2) 範圍簡寫：12/18-20（結束日只寫日）、12/30-2（跨月）
-    var reShort = /(\d{1,2})\/(\d{1,2})\s*[-~～—]\s*(\d{1,2})(?![\d\/])/g;
-    while ((m = reShort.exec(text)) !== null) {
-      var endMonth = +m[1], endDay = +m[3];
-      if (endDay < +m[2]) endMonth = endMonth % 12 + 1; // 跨月，如 12/30-2 → 1/2
-      addDate(dates, endMonth, endDay);
-    }
-    // 3) 一般 M/D（含範圍 12/12-12/13、即日起至1/4、至2027/1/1 已在步驟1處理）
-    var re = /(?:^|[^\d])(\d{1,2})\/(\d{1,2})(?!\d)/g;
-    while ((m = re.exec(text)) !== null) {
-      addDate(dates, +m[1], +m[2]);
-    }
-    // 4) M月D日
-    var re2 = /(\d{1,2})月(\d{1,2})日/g;
-    while ((m = re2.exec(text)) !== null) {
-      addDate(dates, +m[1], +m[2]);
-    }
-    // 5) X月底 / 年底
-    var re3 = /(\d{1,2})月底/g;
-    while ((m = re3.exec(text)) !== null) {
-      var mo2 = +m[1];
-      if (mo2 >= 1 && mo2 <= 12) addDate(dates, mo2, new Date(inferYear(mo2), mo2, 0).getDate());
-    }
-    if (/年底/.test(text)) addDate(dates, 12, 31);
-    return dates;
-  }
   function inferYear(month) {
     var now = new Date(), y = now.getFullYear(), cur = now.getMonth() + 1;
     if (cur >= 7 && month <= 6) return y + 1;
     if (cur <= 6 && month >= 7) return y - 1;
     return y;
   }
-  function addDate(dates, month, day, year) {
-    if (month < 1 || month > 12 || day < 1 || day > 31) return;
-    var d = new Date(year || inferYear(month), month - 1, day);
-    if (d.getMonth() === month - 1) dates.push(d);
+  function analyzeTitle(title) {
+    var text = String(title || '');
+    var tokens = [], covered = [], m;
+    function coveredAt(pos) {
+      return covered.some(function (c) { return pos >= c[0] && pos < c[1]; });
+    }
+    function push(s, e, mo, d, y) {
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return;
+      var dt = new Date(y || inferYear(mo), mo - 1, d);
+      if (dt.getMonth() === mo - 1) tokens.push({ s: s, e: e, d: dt });
+    }
+    // 1) 含年份：2027/1/4、2027年1月4日（先抓並遮掉，避免 M/D 誤抓）
+    var reY = /(\d{4})[\/年](\d{1,2})[\/月](\d{1,2})日?/g;
+    while ((m = reY.exec(text)) !== null) {
+      push(m.index, m.index + m[0].length, +m[2], +m[3], +m[1]);
+      covered.push([m.index, m.index + m[0].length]);
+    }
+    // 2) 含年份月底：2027/3月底
+    var reYM = /(\d{4})[\/年](\d{1,2})月(?:底|末)/g;
+    while ((m = reYM.exec(text)) !== null) {
+      push(m.index, m.index + m[0].length, +m[2], new Date(+m[1], +m[2], 0).getDate(), +m[1]);
+      covered.push([m.index, m.index + m[0].length]);
+    }
+    // 3) X月底
+    var reM = /(\d{1,2})月(?:底|末)/g;
+    while ((m = reM.exec(text)) !== null) {
+      if (!coveredAt(m.index)) {
+        var y = inferYear(+m[1]);
+        push(m.index, m.index + m[0].length, +m[1], new Date(y, +m[1], 0).getDate(), y);
+        covered.push([m.index, m.index + m[0].length]);
+      }
+    }
+    // 4) 一般 M/D
+    var reMD = /(?:^|[^\d\/])(\d{1,2})\/(\d{1,2})(?![\d\/])/g;
+    while ((m = reMD.exec(text)) !== null) {
+      var s = m.index + (m[0].length - (m[1].length + 1 + m[2].length));
+      if (!coveredAt(s)) push(s, s + m[1].length + 1 + m[2].length, +m[1], +m[2]);
+    }
+    // 5) M月D日
+    var reMD2 = /(\d{1,2})月(\d{1,2})日/g;
+    while ((m = reMD2.exec(text)) !== null) {
+      if (!coveredAt(m.index)) push(m.index, m.index + m[0].length, +m[1], +m[2]);
+    }
+    if (/年底/.test(text)) {
+      tokens.push({ s: text.indexOf('年底'), e: text.indexOf('年底') + 2, d: new Date(inferYear(12), 11, 31) });
+    }
+    tokens.sort(function (a, b) { return a.s - b.s; });
+
+    var ends = [], singles = [], starts = [];
+    var START_RE = /^(起|開始|回歸|上市|開賣|開展|登場|開幕|啟動|開跑|上線)/;
+    for (var i = 0; i < tokens.length; i++) {
+      var tk = tokens[i];
+      var after = text.slice(tk.e, tk.e + 14);
+      var before = text.slice(Math.max(0, tk.s - 4), tk.s).replace(/\s+$/, '');
+      if (i + 1 < tokens.length) {
+        var between = text.slice(tk.e, tokens[i + 1].s);
+        if (/^\s*[-~～—–至到]\s*$/.test(between) || /^\s*\([^)]*\)\s*[-~～—–]\s*$/.test(between)) {
+          ends.push(tokens[i + 1].d); i++; continue;
+        }
+      }
+      var ms = after.match(/^\s*[-~～—–]\s*(\d{1,2})(?![\d\/])/);
+      if (ms && +ms[1] >= 1 && +ms[1] <= 31) {
+        var em = tk.d.getMonth() + 1, ed = +ms[1], ey = tk.d.getFullYear();
+        if (ed < tk.d.getDate()) { em = em % 12 + 1; if (em === 1) ey++; }
+        ends.push(new Date(ey, em - 1, ed)); continue;
+      }
+      if (START_RE.test(after)) { starts.push(tk.d); continue; }
+      if (/(至|到|~|～|-)$/.test(before) || after.charAt(0) === '前') { ends.push(tk.d); continue; }
+      singles.push(tk.d);
+    }
+    var expiry = null, startTag = null;
+    if (text.indexOf('日期未明') === -1) {
+      var cand = ends.concat(singles);
+      var maxStart = starts.length
+        ? new Date(Math.max.apply(null, starts.map(function (d) { return d.getTime(); }))) : null;
+      if (cand.length) {
+        var maxCand = new Date(Math.max.apply(null, cand.map(function (d) { return d.getTime(); })));
+        if (maxStart && maxStart > maxCand) startTag = maxStart; else expiry = maxCand;
+      } else if (maxStart) {
+        startTag = maxStart;
+      }
+    }
+    return { dates: tokens.map(function (t) { return t.d; }), expiry: expiry, startTag: startTag };
   }
   function expiryOf(item) {
     if (item._expiry !== undefined) return item._expiry;
-    var title = String(item.title || '');
-    var dates = parseDates(title);
-    item._dates = dates;
-    // 「日期未明」或只有開始日（12/11起、12/11回歸、上市/開賣/開展）沒有結束日，
-    // 不能把開始日當到期日，否則會排到最前面還顯示「至 開始日」。
-    var startOnly = dates.length === 1 &&
-      /\d{1,2}\/\d{1,2}\s*(起|開始|回歸|上市|開賣|開展|登場)/.test(title) &&
-      !/(至|[-~～—])\s*\d/.test(title);
-    item._expiry = (dates.length && title.indexOf('日期未明') === -1 && !startOnly)
-      ? new Date(Math.max.apply(null, dates.map(function (d) { return d.getTime(); })))
-      : null;
+    var a = analyzeTitle(item.title);
+    item._dates = a.dates;
+    item._startTag = a.startTag;
+    item._expiry = a.expiry;
     return item._expiry;
   }
   function weekendRange() {
@@ -518,7 +556,7 @@
       var today = new Date(); today.setHours(0, 0, 0, 0);
       var expTag = exp
         ? '<span class="tag hot">' + (exp.getTime() === today.getTime() ? '今天到期' : '至 ' + fmtDate(exp)) + '</span>'
-        : '';
+        : (item._startTag ? '<span class="tag">' + fmtDate(item._startTag) + ' 起</span>' : '');
       return '<a class="card" href="' + esc(item.sourceUrl) + '" target="_blank" rel="noopener">' +
         '<div class="thumb">' + ph + img + '</div>' +
         '<div class="body"><div class="tags">' +
